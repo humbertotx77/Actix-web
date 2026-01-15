@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitor de Servidor</title>
+    <script>
+        async function cargarDatos() {
+            try {
+                const respuesta = await fetch("http://127.0.0.1:8090/metrics");
+                console.log("Estado de la respuesta:", respuesta.status);
+                
+                if (!respuesta.ok) {
+                    throw new Error(`Error en la respuesta: ${respuesta.statusText}`);
+                }
+
+                const datos = await respuesta.json();
+                console.log("Datos recibidos:", datos);
+
+                let memoriaUsada = parseFloat(datos.memory.split('/')[0]);  
+                let memoriaTotal = parseFloat(datos.memory.split('/')[1]);  
+                let swapUsado = parseFloat(datos.swap.split('/')[0]);  
+                let swapTotal = parseFloat(datos.swap.split('/')[1]);  
+
+                document.getElementById("cpu").innerText = `CPU: ${datos.cpu_usage.toFixed(2)}%`;
+                document.getElementById("memory").innerText = `Memoria: ${memoriaUsada.toFixed(2)} MB / ${memoriaTotal.toFixed(2)} MB`;
+                document.getElementById("swap").innerText = `Swap: ${swapUsado.toFixed(2)} MB / ${swapTotal.toFixed(2)} MB`;
+            } catch (error) {
+                console.error("Error al cargar datos:", error);
+            }
+        }
+
+        // Actualizar cada 2 segundos
+        setInterval(cargarDatos, 2000);
+        window.onload = cargarDatos;
+    </script>
+</head>
+<body>
+    <h1>Monitor de Servidor</h1>
+    <p id="cpu">CPU: Cargando...</p>
+    <p id="memory">Memoria: Cargando...</p>
+    <p id="swap">Swap: Cargando...</p>
+</body>
+</html>
